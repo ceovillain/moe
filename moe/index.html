@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Учебный планировщик | ТТИТ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            color: white;
+        }
+
+        /* Main card */
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        /* Form section */
+        .form-section {
+            padding: 25px;
+            background: #f8f9ff;
+            border-bottom: 1px solid #e0e7ff;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5b6e8c;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            min-width: 120px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 15px;
+            padding: 20px 25px;
+            background: white;
+            border-bottom: 1px solid #eef2ff;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 12px 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Tasks list */
+        .tasks-section {
+            padding: 20px 25px 30px;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tasks-header h2 {
+            font-size: 1.3rem;
+            color: #1e293b;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            background: #ffffff;
+            border: 1px solid #eef2ff;
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.2s;
+            flex-wrap: wrap;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+
+        .task-item.completed {
+            opacity: 0.65;
+            background: #f8fafc;
+        }
+
+        .task-check {
+            flex-shrink: 0;
+        }
+
+        .task-check input {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .task-content {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .task-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .task-deadline {
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-priority {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .priority-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-edit, .btn-delete {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            color: #3b82f6;
+        }
+
+        .btn-edit:hover {
+            background: #eff6ff;
+        }
+
+        .btn-delete {
+            color: #ef4444;
+        }
+
+        .btn-delete:hover {
+            background: #fef2f2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #94a3b8;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                flex-direction: column;
+            }
+            .btn-add {
+                padding: 12px;
+                width: 100%;
+            }
+            .task-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .task-actions {
+                justify-content: flex-end;
+            }
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Учебный планировщик</h1>
+            <div class="subtitle">Организуй своё время эффективно</div>
+            <div class="badge">🎓 ТТИТ | Веб-разработка</div>
+        </div>
+
+        <div class="card">
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="form-group" style="flex:2">
+                        <label>📝 Название задачи</label>
+                        <input type="text" id="taskTitle" placeholder="Например: Подготовиться к экзамену по JS" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>📅 Дедлайн</label>
+                        <input type="date" id="taskDeadline">
+                    </div>
+                    <div class="form-group">
+                        <label>⚡ Приоритет</label>
+                        <select id="taskPriority">
+                            <option value="high">🔴 Высокий</option>
+                            <option value="medium" selected>🟡 Средний</option>
+                            <option value="low">🟢 Низкий</option>
+                        </select>
+                    </div>
+                    <button class="btn-add" id="addBtn">+ Добавить</button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Всего задач</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="activeCount">0</div>
+                    <div class="stat-label">Активных</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div class="stat-label">Выполнено</div>
+                </div>
+            </div>
+
+            <div class="tasks-section">
+                <div class="tasks-header">
+                    <h2>📋 Мои задачи</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">Все</button>
+                        <button class="filter-btn" data-filter="active">Активные</button>
+                        <button class="filter-btn" data-filter="completed">Выполненные</button>
+                    </div>
+                </div>
+                <div id="tasksList" class="tasks-list">
+                    <div class="empty-state">✨ Добавьте первую учебную задачу</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Разработано с помощью искусственного интеллекта (ChatGPT, GitHub Copilot) • Томский техникум информационных технологий • 2026
+        </div>
+    </div>
+
+    <script>
+        // Хранилище задач
+        let tasks = [];
+        let currentFilter = 'all';
+
+        // DOM элементы
+        const taskTitleInput = document.getElementById('taskTitle');
+        const taskDeadlineInput = document.getElementById('taskDeadline');
+        const taskPrioritySelect = document.getElementById('taskPriority');
+        const addBtn = document.getElementById('addBtn');
+        const tasksListDiv = document.getElementById('tasksList');
+        const totalCountSpan = document.getElementById('totalCount');
+        const activeCountSpan = document.getElementById('activeCount');
+        const completedCountSpan = document.getElementById('completedCount');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Установка минимальной даты (сегодня)
+        const today = new Date().toISOString().split('T')[0];
+        taskDeadlineInput.value = today;
+        taskDeadlineInput.min = today;
+
+        // Загрузка из localStorage
+        function loadTasks() {
+            const saved = localStorage.getItem('studyPlannerTasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+                // Восстановление прототипов дат (на случай, если они стали строками)
+                tasks = tasks.map(t => ({
+                    ...t,
+                    deadline: t.deadline || ''
+                }));
+            } else {
+                // Примеры задач для демонстрации
+                tasks = [
+                    { id: Date.now() + 1, title: 'Сдать курсовой проект по веб-разработке', deadline: '2026-04-25', priority: 'high', completed: false },
+                    { id: Date.now() + 2, title: 'Подготовить презентацию для защиты', deadline: '2026-04-28', priority: 'medium', completed: false },
+                    { id: Date.now() + 3, title: 'Повторить основы JavaScript', deadline: '2026-04-22', priority: 'low', completed: true }
+                ];
+            }
+            renderTasks();
+            saveTasks();
+        }
+
+        // Сохранение в localStorage
+        function saveTasks() {
+            localStorage.setItem('studyPlannerTasks', JSON.stringify(tasks));
+        }
+
+        // Добавление задачи
+        function addTask() {
+            const title = taskTitleInput.value.trim();
+            if (!title) {
+                alert('Введите название задачи');
+                return;
+            }
+
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                deadline: taskDeadlineInput.value,
+                priority: taskPrioritySelect.value,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.unshift(newTask);
+            taskTitleInput.value = '';
+            taskTitleInput.focus();
+            saveTasks();
+            renderTasks();
+        }
+
+        // Переключение выполнения
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // Редактирование задачи
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const newTitle = prompt('Редактировать задачу:', task.title);
+            if (newTitle && newTitle.trim()) {
+                task.title = newTitle.trim();
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // Удаление задачи
+        function deleteTask(id) {
+            if (confirm('Удалить задачу?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // Получение текста приоритета
+        function getPriorityText(priority) {
+            switch(priority) {
+                case 'high': return '🔴 Высокий';
+                case 'medium': return '🟡 Средний';
+                case 'low': return '🟢 Низкий';
+                default: return '🟡 Средний';
+            }
+        }
+
+        function getPriorityClass(priority) {
+            switch(priority) {
+                case 'high': return 'priority-high';
+                case 'medium': return 'priority-medium';
+                case 'low': return 'priority-low';
+                default: return 'priority-medium';
+            }
+        }
+
+        // Форматирование даты
+        function formatDate(dateStr) {
+            if (!dateStr) return 'Без дедлайна';
+            const date = new Date(dateStr);
+            const todayDate = new Date();
+            todayDate.setHours(0,0,0,0);
+            const taskDate = new Date(dateStr);
+            taskDate.setHours(0,0,0,0);
+            
+            const diffDays = Math.ceil((taskDate - todayDate) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return `🔔 Просрочено (${date.toLocaleDateString('ru-RU')})`;
+            if (diffDays === 0) return `⚠️ Сегодня (${date.toLocaleDateString('ru-RU')})`;
+            if (diffDays === 1) return `📅 Завтра (${date.toLocaleDateString('ru-RU')})`;
+            return `📅 ${date.toLocaleDateString('ru-RU')} (через ${diffDays} дн.)`;
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            const total = tasks.length;
+            const active = tasks.filter(t => !t.completed).length;
+            const completed = tasks.filter(t => t.completed).length;
+            
+            totalCountSpan.textContent = total;
+            activeCountSpan.textContent = active;
+            completedCountSpan.textContent = completed;
+        }
+
+        // Рендер списка задач с фильтром
+        function renderTasks() {
+            let filteredTasks = tasks;
+            if (currentFilter === 'active') {
+                filteredTasks = tasks.filter(t => !t.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTasks = tasks.filter(t => t.completed);
+            }
+
+            if (filteredTasks.length === 0) {
+                let emptyMessage = '✨ Добавьте первую учебную задачу';
+                if (currentFilter === 'active') emptyMessage = '✅ Все задачи выполнены! Отлично!';
+                if (currentFilter === 'completed') emptyMessage = '📭 Нет выполненных задач';
+                tasksListDiv.innerHTML = `<div class="empty-state">${emptyMessage}</div>`;
+                updateStats();
+                return;
+            }
+
+            tasksListDiv.innerHTML = filteredTasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                    <div class="task-check">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleComplete(${task.id})">
+                    </div>
+                    <div class="task-content">
+                        <div class="task-title">${escapeHtml(task.title)}</div>
+                        <div class="task-meta">
+                            <span class="task-deadline">${formatDate(task.deadline)}</span>
+                            <span class="task-priority ${getPriorityClass(task.priority)}">${getPriorityText(task.priority)}</span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn-edit" onclick="editTask(${task.id})" title="Редактировать">✏️</button>
+                        <button class="btn-delete" onclick="deleteTask(${task.id})" title="Удалить">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateStats();
+        }
+
+        // Защита от XSS
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+
+        // Назначение фильтров
+        function initFilters() {
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    renderTasks();
+                });
+            });
+        }
+
+        // Обработчики событий
+        addBtn.addEventListener('click', addTask);
+        taskTitleInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        // Инициализация
+        function init() {
+            loadTasks();
+            initFilters();
+        }
+
+        init();
+    </script>
+</body>
+</html>
